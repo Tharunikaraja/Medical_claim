@@ -1,0 +1,227 @@
+### Routes and Endpoints Documentation
+
+---
+
+### **Authentication (`/auth`)**
+1. **`POST /auth/signup`**
+   - **Body**:
+     ```json
+     {
+       "name": "string",
+       "email": "string",
+       "password": "string",
+       "mobile_number": "string",
+       "role": "string"
+     }
+     ```
+   - **Access**:patient and staff.
+
+2. **`POST /auth/login`**
+   - **Body**:
+     ```json
+     {
+       "email": "string",
+       "password": "string"
+     }
+     ```
+   - **Access**: Public (anyone can log in).
+
+3. **`GET /auth/protected`**
+   - **Access**: Any authenticated user.
+
+4. **`GET /auth/my-profile`**
+   - **Access**: Patients only.
+
+---
+
+### **Claims (`/claims`)**
+1. **`POST /claims/`**
+   - **Body**:
+     ```json
+     {
+       "title": "string",
+       "description": "string"
+     }
+     ```
+   - **Access**: Patients only.
+
+2. **`POST /claims/add-document/{claim_id}`**
+   - **Body**: List of files (multipart form data).
+   - **Access**: Patients (only for their own claims).
+
+3. **`GET /claims/`**
+   - **Access**:
+     - Patients: Can view their own claims.
+     - Staff/Insurance Agents: Can view all claims.
+
+4. **`GET /claims/my-claims`**
+   - **Access**: Patients only.
+
+5. **`GET /claims/{claim_id}`**
+   - **Access**:
+     - Patients: Can view their own claims.
+     - Staff/Insurance Agents: Can view all claims.
+
+6. **`GET /claims/documents/{document_id}`**
+   - **Access**:
+     - Patients: Can download documents for their own claims.
+     - Staff/Insurance Agents: Can download documents for all claims.
+
+7. **`DELETE /claims/{claim_id}`**
+   - **Access**: Patients (only for their own claims).
+
+8. **`DELETE /claims/documents/{document_id}`**
+   - **Access**: Patients (only for their own claims).
+
+---
+
+### **Submit Claim (`/submit-claim`)**
+1. **`POST /submit-claim/{claim_id}`**
+   - **Access**: Patients (only for their own claims).
+
+---
+
+### **Validate Claim (`/validate-claim`)**
+1. **`POST /validate-claim/{claim_id}`**
+   - **Access**: Staff/Insurance Agents.
+
+---
+
+### **PDF Report (`/report`)**
+1. **`GET /report/claim/{claim_id}`**
+   - **Access**:
+     - Patients: Can generate reports for their own claims.
+     - Staff/Insurance Agents: Can generate reports for all claims.
+
+---
+
+### **Insurer Actions (`/insurer`)**
+1. **`POST /insurer/final-decision/{claim_id}`**
+   - **Body**:
+     ```json
+     {
+       "decision": "APPROVED | REJECTED | PENDING"
+     }
+     ```
+   - **Access**: Insurers only.
+
+---
+
+### **Insurer Endpoints Documentation**
+
+#### 1. Approve/Reject Claim
+**URL**: `/insurer/final-decision/{claim_id}`  
+**Method**: `POST`  
+**Purpose**: Insurer approves or rejects a claim.  
+
+**Request Body**:
+```json
+{
+  "decision": "approved" // or "rejected"
+}
+```
+
+**Response**:
+```json
+{
+  "message": "Final decision recorded",
+  "claim_id": 123,
+  "status": "approved"
+}
+```
+
+---
+
+#### 2. Generate Claim Report
+**URL**: `/report/claim/{claim_id}`  
+**Method**: `GET`  
+**Purpose**: Download a PDF report of the claim.  
+
+**Response**:
+- **Content-Type**: `application/pdf`  
+- **File**: PDF file of the claim report.
+
+---
+
+#### 3. Validate Claim
+**URL**: `/claims/validate/{claim_id}`  
+**Method**: `POST`  
+**Purpose**: Validate a claim for pre-approval checks.  
+
+**Request Body**:
+```json
+{
+  "validation_notes": "All documents are verified."
+}
+```
+
+**Response**:
+```json
+{
+  "message": "Claim validated successfully",
+  "claim_id": 123,
+  "validation_status": "validated"
+}
+```
+
+---
+
+#### 4. View All Claims
+**URL**: `/claims/`  
+**Method**: `GET`  
+**Purpose**: List all claims.  
+
+**Response**:
+```json
+[
+  {
+    "id": 123,
+    "title": "Claim Title",
+    "description": "Claim Description",
+    "status": "submitted",
+    "patient_id": 456,
+    "created_at": "2026-03-10T12:00:00Z",
+    "updated_at": "2026-03-11T12:00:00Z"
+  },
+  {
+    "id": 124,
+    "title": "Another Claim",
+    "description": "Another Description",
+    "status": "approved",
+    "patient_id": 457,
+    "created_at": "2026-03-09T12:00:00Z",
+    "updated_at": "2026-03-10T12:00:00Z"
+  }
+]
+```
+
+---
+
+#### 5. View Claim by ID
+**URL**: `/claims/{claim_id}`  
+**Method**: `GET`  
+**Purpose**: View details of a specific claim.  
+
+**Response**:
+```json
+{
+  "id": 123,
+  "title": "Claim Title",
+  "description": "Claim Description",
+  "status": "submitted",
+  "patient_id": 456,
+  "created_at": "2026-03-10T12:00:00Z",
+  "updated_at": "2026-03-11T12:00:00Z"
+}
+```
+
+---
+
+#### 6. Download Document
+**URL**: `/claims/documents/{document_id}`  
+**Method**: `GET`  
+**Purpose**: Download a document attached to a claim.  
+
+**Response**:
+- **Content-Type**: `application/octet-stream`  
+- **File**: The document file.
